@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "exports": "./src/main.ts",
   "tasks": {
-    "dev": "ende run --watch --env-file=.env --allow-net --allow-read scripts/dev.ts",
+    "dev": "ende run --watch --env-file=.env --allow-net --allow-read --allow-write --allow-run scripts/dev.ts",
     "check": "ende check src/main.ts",
     "cache": "ende cache src/main.ts scripts/build.ts scripts/dev.ts",
     "build": "ende run --allow-read --allow-write --allow-run --allow-net --env-file=.env scripts/build.ts",
