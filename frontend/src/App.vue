@@ -48,6 +48,9 @@
         @profile-updated="handleProfileUpdated"
       />
 
+      <!-- Vista dedicada al histórico de eventos -->
+      <EventHistoryView v-else-if="activeRoute.name === 'history'" />
+
       <!-- Vista principal de histórico y métricas de eventos eléctricos -->
       <EventsView v-else />
     </MainLayout>

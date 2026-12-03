@@ -11,6 +11,7 @@ import LoginView from "./views/auth/LoginView.vue";
 import PasswordRecoveryView from "./views/auth/PasswordRecoveryView.vue";
 import RegisterView from "./views/auth/RegisterView.vue";
 import EventsView from "./views/events/EventsView.vue";
+import EventHistoryView from "./views/events/EventHistoryView.vue";
 import ProfileView from "./views/profile/ProfileView.vue";
 
 /** Estado interno del componente raíz `App`. */
@@ -38,6 +39,7 @@ export const AppLogic = defineComponent({
     RegisterView,
     PasswordRecoveryView,
     EventsView,
+    EventHistoryView,
     ProfileView,
   },
   data(): AppComponentState {
