@@ -4,6 +4,11 @@ import * as esbuild from "https://deno.land/x/esbuild@v0.24.2/mod.js";
 import { DistCleaner } from "./clean.ts";
 import { VueSfcTransformer } from "./vue_compiler.ts";
 
+/** Estructura mínima leída desde `ende.json`. */
+interface EndeManifest {
+  version?: string;
+}
+
 /** Ejecuta el pipeline completo de compilación estática del frontend. */
 export class FrontendBuilder {
   private readonly cleaner: DistCleaner;
@@ -20,6 +25,24 @@ export class FrontendBuilder {
   constructor() {
     this.cleaner = new DistCleaner("./dist");
     this.vueTransformer = new VueSfcTransformer();
+  }
+
+  /** Lee la versión declarada en `ende.json`.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     Promise<string>: Versión definida en `ende.json` o `"0.1.0"`.
+   */
+  private async readFrontendVersion(): Promise<string> {
+    try {
+      const raw: string = await Deno.readTextFile("./ende.json");
+      const manifest = JSON.parse(raw) as EndeManifest;
+      return manifest.version?.trim() || "0.1.0";
+    } catch {
+      return "0.1.0";
+    }
   }
 
   /** Crea el plugin de `esbuild` encargado de resolver y compilar archivos `.vue`.
@@ -67,7 +90,7 @@ export class FrontendBuilder {
     }
   }
 
-  /** Ejecuta `esbuild` para generar `dist/main.js` e inyectar `URL_BASE` si está definida en `.env`.
+  /** Ejecuta `esbuild` para generar `dist/main.js` e inyectar `URL_BASE` y versión del frontend.
    *
    * Args:
    *     Ninguno.
@@ -77,6 +100,7 @@ export class FrontendBuilder {
    */
   private async buildScripts(): Promise<void> {
     const envBaseUrl: string = Deno.env.get("URL_BASE") ?? "";
+    const frontendVersion: string = await this.readFrontendVersion();
 
     await esbuild.build({
       entryPoints: ["./src/main.ts"],
@@ -88,6 +112,7 @@ export class FrontendBuilder {
       plugins: [this.createVuePlugin()],
       define: {
         "globalThis.__API_BASE_URL__": JSON.stringify(envBaseUrl),
+        "globalThis.__FRONTEND_VERSION__": JSON.stringify(frontendVersion),
       },
     });
     await esbuild.stop();
