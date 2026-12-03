@@ -1,17 +1,17 @@
-/** Lógica del componente de detalle de un evento eléctrico específico. */
+/** Lógica del componente modal de detalle de un evento eléctrico específico. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
 import type { ElectricEventResponse } from "../../api/schemas.ts";
 import { electricEventsService } from "../../services/electric_events.service.ts";
 
-/** Estado interno del panel de detalle de evento. */
+/** Estado interno del modal de detalle de evento. */
 interface EventDetailPanelState {
   detail: ElectricEventResponse | null;
   loading: boolean;
   errorMessage: string;
 }
 
-/** Define la carga y visualización del detalle de un evento en `EventDetailPanel`.
+/** Define la carga, cierre con Escape/backdrop y visualización en modal de `EventDetailPanel`.
  *
  * Args:
  *     Ninguno.
@@ -56,7 +56,71 @@ export const EventDetailPanelLogic = defineComponent({
       },
     },
   },
+  mounted(): void {
+    if (typeof window !== "undefined") {
+      window.addEventListener("keydown", this.onKeyDown);
+    }
+  },
+  beforeUnmount(): void {
+    if (typeof window !== "undefined") {
+      window.removeEventListener("keydown", this.onKeyDown);
+    }
+  },
   methods: {
+    /** Cierra el modal al pulsar `Escape` cuando está abierto.
+     *
+     * Args:
+     *     event (KeyboardEvent): Evento de teclado del navegador.
+     *
+     * Returns:
+     *     void: Emite `close` si se presiona `Escape` y hay un `eventId` activo.
+     */
+    onKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape" && this.eventId) {
+        this.$emit("close");
+      }
+    },
+
+    /** Cierra el modal al hacer clic directamente sobre el fondo oscurecido.
+     *
+     * Args:
+     *     event (MouseEvent): Evento de clic del ratón.
+     *
+     * Returns:
+     *     void: Emite `close` si el clic ocurrió en el backdrop.
+     */
+    onBackdropClick(event: MouseEvent): void {
+      if (event.target === event.currentTarget) {
+        this.$emit("close");
+      }
+    },
+
+    /** Formatea una marca ISO a fecha y hora local legible dentro del modal.
+     *
+     * Args:
+     *     rawTimestamp (string | null | undefined): Marca temporal ISO.
+     *
+     * Returns:
+     *     string: Fecha formateada o `"En curso"`.
+     */
+    formatHumanDate(rawTimestamp?: string | null): string {
+      if (!rawTimestamp) {
+        return "En curso";
+      }
+      const parsed = new Date(rawTimestamp);
+      if (Number.isNaN(parsed.getTime())) {
+        return rawTimestamp;
+      }
+      return parsed.toLocaleString("es-VE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    },
+
     /** Consulta el detalle del evento en `electricEventsService.getEventDetail`.
      *
      * Args:

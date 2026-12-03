@@ -6,6 +6,7 @@ import LoginView from "../views/auth/LoginView.vue";
 import PasswordRecoveryView from "../views/auth/PasswordRecoveryView.vue";
 import RegisterView from "../views/auth/RegisterView.vue";
 import EventsView from "../views/events/EventsView.vue";
+import EventHistoryView from "../views/events/EventHistoryView.vue";
 import ProfileView from "../views/profile/ProfileView.vue";
 
 /** Tipo de layout asociado a una ruta de la aplicación. */
@@ -234,6 +235,15 @@ export const APP_ROUTES: AppRouteDefinition[] = [
     requiresAuth: true,
     component: ProfileView,
   },
+  {
+    path: "/history",
+    name: "history",
+    title: "Histórico de eventos",
+    navId: "history",
+    layout: "main",
+    requiresAuth: true,
+    component: EventHistoryView
+  }
 ];
 
 /** Instancia compartida del enrutador de la aplicación. */
