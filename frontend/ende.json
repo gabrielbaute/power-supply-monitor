@@ -1,0 +1,10 @@
+{
+  "name": "power-supply-monitor-frontend",
+  "version": "0.1.0",
+  "tasks": {
+    "dev": "ende run --watch --env-file=.env --allow-net --allow-read src/main.ts",
+    "check": "ende check src/main.ts",
+    "build": "ende run --allow-read --allow-write --allow-run --env-file=.env scripts/build.ts",
+    "clean": "ende run --allow-read --allow-write scripts/clean.ts"
+  }
+}
