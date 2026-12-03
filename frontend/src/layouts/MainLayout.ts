@@ -5,11 +5,30 @@ import AppFooter from "../components/common/footer/AppFooter.vue";
 import AppNavbar from "../components/common/navbar/AppNavbar.vue";
 import { type SidebarNavItem } from "../components/common/sidebar/AppSidebar.ts";
 import AppSidebarView from "../components/common/sidebar/AppSidebar.vue";
+import { APP_ROUTES } from "../router/index.ts";
 import { aboutService } from "../services/about.service.ts";
 
 /** Estado interno del layout principal de la aplicación. */
 interface MainLayoutState {
   isSidebarOpen: boolean;
+}
+
+/** Construye los ítems de navegación a partir de las rutas protegidas con `navId`.
+ *
+ * Args:
+ *     Ninguno.
+ *
+ * Returns:
+ *     SidebarNavItem[]: Lista de rutas navegables para el menú lateral.
+ */
+function buildLayoutNavItems(): SidebarNavItem[] {
+  return APP_ROUTES
+    .filter((route) => route.requiresAuth && route.navId)
+    .map((route) => ({
+      id: route.navId as string,
+      label: route.title,
+      route: route.path,
+    }));
 }
 
 /** Define la lógica, estado y eventos del componente `MainLayout`.
@@ -42,10 +61,7 @@ export const MainLayoutLogic = defineComponent({
     },
     navItems: {
       type: Array as PropType<SidebarNavItem[]>,
-      default: (): SidebarNavItem[] => [
-        { id: "events", label: "Eventos eléctricos", route: "/events" },
-        { id: "profile", label: "Perfil de usuario", route: "/profile" },
-      ],
+      default: (): SidebarNavItem[] => buildLayoutNavItems(),
     },
     serverVersion: {
       type: String,
