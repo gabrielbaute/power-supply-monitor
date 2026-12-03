@@ -1,39 +1,30 @@
-<!-- Visualización comparativa de eventos eléctricos por tipo -->
+<!-- Tarjeta compacta de distribución porcentual de eventos eléctricos por tipo -->
 <template>
-  <!-- Contenedor principal del gráfico de eventos -->
-  <section class="rounded-lg border border-slate-800 bg-slate-900 p-5">
-    <!-- Encabezado de la sección gráfica -->
-    <div class="mb-4 flex items-center justify-between">
+  <!-- Contenedor compacto del gráfico de distribución -->
+  <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <!-- Encabezado compacto -->
+    <div class="mb-3 flex items-center justify-between">
       <h2 class="text-sm font-semibold text-slate-100">
-        Distribución por tipo de evento
+        Distribución por tipo
       </h2>
-      <span v-if="loading" class="text-xs text-slate-400">
+      <span v-if="loading" class="text-[11px] text-slate-400">
         Actualizando...
       </span>
     </div>
 
-    <!-- Estado vacío cuando no hay registros en la serie -->
-    <div
-      v-if="!loading && series.length === 0"
-      class="py-8 text-center text-sm text-slate-400"
-    >
-      Sin datos de eventos para mostrar.
-    </div>
-
-    <!-- Barras horizontales de distribución por tipo de falla -->
-    <div v-else class="space-y-4">
-      <!-- Fila individual por cada tipo de evento -->
-      <div v-for="item in series" :key="item.eventType" class="space-y-1.5">
-        <!-- Etiqueta y contador numérico del tipo de evento -->
+    <!-- Barras horizontales compactas con porcentaje -->
+    <div class="space-y-3">
+      <div v-for="item in series" :key="item.eventType" class="space-y-1">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-medium text-slate-200">{{ item.label }}</span>
-          <span class="font-mono text-slate-400">{{ item.count }}</span>
+          <span class="text-slate-300">{{ item.label }}</span>
+          <span class="font-mono text-slate-400">
+            {{ item.count }} ({{ item.percentage }}%)
+          </span>
         </div>
-        <!-- Pista de fondo y barra proporcional -->
-        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
           <div
-            class="h-full rounded-full bg-amber-400 transition-all duration-300"
-            :style="{ width: barWidthPercent(item.count) }"
+            :class="['h-full rounded-full transition-all duration-300', item.barClass]"
+            :style="{ width: `${item.percentage}%` }"
           />
         </div>
       </div>

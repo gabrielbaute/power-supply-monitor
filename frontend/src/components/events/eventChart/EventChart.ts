@@ -1,16 +1,18 @@
-/** Lógica del componente de visualización de distribución/serie de eventos eléctricos. */
+/** Lógica del componente compacto de distribución de eventos eléctricos por tipo. */
 
 import { defineComponent, type PropType } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import type { EventType } from "../../api/schemas.ts";
+import { EventTypeValues, type ElectricEventResponse, type EventType } from "../../../api/schemas.ts";
 
-/** Punto de datos para representar la frecuencia de un tipo de evento eléctrico. */
+/** Elemento calculado de distribución por tipo de evento. */
 export interface EventChartSeriesItem {
   eventType: EventType;
   label: string;
   count: number;
+  percentage: number;
+  barClass: string;
 }
 
-/** Define la lógica y propiedades del componente `EventChart`.
+/** Define la lógica del componente compacto `EventChart`.
  *
  * Args:
  *     Ninguno.
@@ -21,9 +23,9 @@ export interface EventChartSeriesItem {
 export const EventChartLogic = defineComponent({
   name: "EventChart",
   props: {
-    series: {
-      type: Array as PropType<EventChartSeriesItem[]>,
-      default: (): EventChartSeriesItem[] => [],
+    events: {
+      type: Array as PropType<ElectricEventResponse[]>,
+      default: (): ElectricEventResponse[] => [],
     },
     loading: {
       type: Boolean,
@@ -31,34 +33,53 @@ export const EventChartLogic = defineComponent({
     },
   },
   computed: {
-    /** Calcula el valor máximo de la serie para escalar proporcionalmente las barras.
+    /** Calcula los conteos y porcentajes por tipo directamente desde `events`.
      *
      * Args:
      *     Ninguno.
      *
      * Returns:
-     *     number: Conteo máximo encontrado o `1` si todos son cero para evitar división por cero.
+     *     EventChartSeriesItem[]: Serie de distribución por tipo de falla.
      */
-    maxCount(): number {
-      const highest: number = this.series.reduce(
-        (acc: number, item: EventChartSeriesItem) => (item.count > acc ? item.count : acc),
-        0,
-      );
-      return highest > 0 ? highest : 1;
-    },
-  },
-  methods: {
-    /** Calcula el ancho porcentual de barra correspondiente a un elemento de la serie.
-     *
-     * Args:
-     *     count (number): Cantidad de eventos del elemento.
-     *
-     * Returns:
-     *     string: Porcentaje CSS válido (`0%` a `100%`).
-     */
-    barWidthPercent(count: number): string {
-      const ratio: number = Math.max(0, Math.min(1, count / this.maxCount));
-      return `${Math.round(ratio * 100)}%`;
+    series(): EventChartSeriesItem[] {
+      let cuts = 0;
+      let drops = 0;
+      let fluctuations = 0;
+
+      for (const item of this.events) {
+        if (item.event_type === EventTypeValues.CORTE) {
+          cuts += 1;
+        } else if (item.event_type === EventTypeValues.CAIDA_TENSION) {
+          drops += 1;
+        } else if (item.event_type === EventTypeValues.FLUCTUACION) {
+          fluctuations += 1;
+        }
+      }
+
+      const total: number = Math.max(1, this.events.length);
+      return [
+        {
+          eventType: EventTypeValues.CORTE,
+          label: "Cortes",
+          count: cuts,
+          percentage: this.events.length > 0 ? Math.round((cuts / total) * 100) : 0,
+          barClass: "bg-rose-400",
+        },
+        {
+          eventType: EventTypeValues.CAIDA_TENSION,
+          label: "Caídas de tensión",
+          count: drops,
+          percentage: this.events.length > 0 ? Math.round((drops / total) * 100) : 0,
+          barClass: "bg-amber-400",
+        },
+        {
+          eventType: EventTypeValues.FLUCTUACION,
+          label: "Fluctuaciones",
+          count: fluctuations,
+          percentage: this.events.length > 0 ? Math.round((fluctuations / total) * 100) : 0,
+          barClass: "bg-sky-400",
+        },
+      ];
     },
   },
 });
