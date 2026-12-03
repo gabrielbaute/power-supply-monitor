@@ -1,43 +1,74 @@
-<!-- Formulario de filtros para consultar el histórico de eventos eléctricos -->
+<!-- Formulario de filtros con selectores visuales de fecha/hora y atajos temporales -->
 <template>
-  <!-- Tarjeta con campos de rango temporal, tipo de falla y límite por página -->
+  <!-- Tarjeta con rangos rápidos, selectores datetime-local, tipo de falla y límite -->
   <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-    <!-- Encabezado de la sección de filtros -->
-    <header class="mb-4">
+    <!-- Encabezado con título y botones de rango temporal rápido -->
+    <header class="mb-4 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-sm font-semibold text-slate-100">
         Filtros de consulta
       </h2>
+      <!-- Atajos rápidos para seleccionar ventanas de tiempo comunes -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button
+          type="button"
+          :disabled="loading"
+          class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 transition-colors hover:border-amber-400/50 hover:text-amber-300 disabled:opacity-50"
+          @click="applyQuickRange(0)"
+        >
+          Hoy
+        </button>
+        <button
+          type="button"
+          :disabled="loading"
+          class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 transition-colors hover:border-amber-400/50 hover:text-amber-300 disabled:opacity-50"
+          @click="applyQuickRange(7)"
+        >
+          7 días
+        </button>
+        <button
+          type="button"
+          :disabled="loading"
+          class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 transition-colors hover:border-amber-400/50 hover:text-amber-300 disabled:opacity-50"
+          @click="applyQuickRange(30)"
+        >
+          30 días
+        </button>
+      </div>
     </header>
 
     <!-- Formulario de parámetros temporales y de filtrado -->
-    <form class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5" @submit.prevent="handleApply">
-      <!-- Fecha y hora de inicio con zona horaria -->
+    <form
+      :class="[
+        'grid grid-cols-1 gap-4 md:grid-cols-2',
+        showLimitControl ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+      ]"
+      @submit.prevent="handleApply"
+    >
+      <!-- Selector visual de fecha y hora inicial -->
       <div>
         <label for="filter-start-date" class="block text-xs font-medium text-slate-300">
-          Desde (ISO / con zona)
+          Desde
         </label>
         <input
           id="filter-start-date"
-          v-model="startDate"
-          type="text"
+          v-model="startLocal"
+          type="datetime-local"
           required
-          placeholder="2026-12-01T00:00:00-04:00"
-          class="mt-1.5 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+          class="mt-1.5 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-amber-400 focus:outline-none [color-scheme:dark]"
         />
       </div>
 
-      <!-- Fecha y hora de fin con zona horaria -->
+      <!-- Selector visual de fecha y hora final -->
       <div>
         <label for="filter-end-date" class="block text-xs font-medium text-slate-300">
-          Hasta (ISO / con zona)
+          Hasta
         </label>
         <input
           id="filter-end-date"
-          v-model="endDate"
-          type="text"
+          v-model="endLocal"
+          type="datetime-local"
           required
-          placeholder="2026-12-03T23:59:59-04:00"
-          class="mt-1.5 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+          class="mt-1.5 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:border-amber-400 focus:outline-none [color-scheme:dark]"
         />
       </div>
 
@@ -62,8 +93,8 @@
         </select>
       </div>
 
-      <!-- Límite de registros por página -->
-      <div>
+      <!-- Límite opcional de registros por página -->
+      <div v-if="showLimitControl">
         <label for="filter-limit" class="block text-xs font-medium text-slate-300">
           Límite de registros
         </label>
