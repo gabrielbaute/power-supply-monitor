@@ -1,7 +1,7 @@
 /** Lógica del layout de autenticación que envuelve vistas públicas con el pie de página. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import AppFooter from "../components/Footer/AppFooter.vue";
+import AppFooter from "../components/common/footer/AppFooter.vue";
 
 /** Define la lógica y propiedades del componente `AuthLayout`.
  *

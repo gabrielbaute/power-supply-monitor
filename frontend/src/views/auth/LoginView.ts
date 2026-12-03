@@ -1,7 +1,7 @@
 /** Vista contenedora para el componente de inicio de sesión. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import LoginForm from "../../components/Auth/LoginForm.vue";
+import LoginForm from "../../components/auth/LoginForm.vue";
 
 /** Define la vista `LoginView` reenviando eventos del formulario.
  *

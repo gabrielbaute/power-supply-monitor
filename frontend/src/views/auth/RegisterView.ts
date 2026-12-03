@@ -1,7 +1,7 @@
 /** Vista contenedora para el componente de registro de usuario. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import RegisterForm from "../../components/Auth/RegisterForm.vue";
+import RegisterForm from "../../components/auth/RegisterForm.vue";
 
 /** Define la vista `RegisterView` reenviando eventos del formulario.
  *

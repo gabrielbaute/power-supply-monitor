@@ -1,7 +1,7 @@
 /** Vista contenedora para el componente de recuperación de contraseña. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import PasswordRecoveryForm from "../../components/Auth/PasswordRecoveryForm.vue";
+import PasswordRecoveryForm from "../../components/auth/PasswordRecoveryForm.vue";
 
 /** Define la vista `PasswordRecoveryView` que monta `PasswordRecoveryForm`.
  *

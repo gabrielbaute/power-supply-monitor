@@ -1,10 +1,10 @@
 /** Lógica del layout principal autenticado con barra superior, menú lateral y pie de página. */
 
 import { defineComponent, type PropType } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import AppFooter from "../components/Footer/AppFooter.vue";
-import AppNavbar from "../components/Navbar/AppNavbar.vue";
-import AppSidebar, { type SidebarNavItem } from "../components/Sidebar/AppSidebar.ts";
-import AppSidebarView from "../components/Sidebar/AppSidebar.vue";
+import AppFooter from "../components/common/footer/AppFooter.vue";
+import AppNavbar from "../components/common/navbar/AppNavbar.vue";
+import AppSidebar, { type SidebarNavItem } from "../components/common/sidebar/AppSidebar.ts";
+import AppSidebarView from "../components/common/sidebar/AppSidebar.vue";
 
 /** Estado interno del layout principal de la aplicación. */
 interface MainLayoutState {
