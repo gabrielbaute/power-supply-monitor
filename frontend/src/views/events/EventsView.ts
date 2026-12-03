@@ -7,14 +7,14 @@ import {
   type ElectricEventResponse,
   type EventType,
 } from "../../api/schemas.ts";
-import type { EventChartSeriesItem } from "../../components/EventChart/EventChart.ts";
-import EventChart from "../../components/EventChart/EventChart.vue";
-import EventDetailPanel from "../../components/Events/EventDetailPanel.vue";
-import type { EventFilterValues } from "../../components/Events/EventFiltersForm.ts";
-import EventFiltersForm from "../../components/Events/EventFiltersForm.vue";
-import EventHistoryTable from "../../components/Events/EventHistoryTable.vue";
-import type { StatsSummaryData } from "../../components/StatsSummary/StatsSummary.ts";
-import StatsSummary from "../../components/StatsSummary/StatsSummary.vue";
+import type { EventChartSeriesItem } from "../../components/events/eventChart/EventChart.ts";
+import EventChart from "../../components/events/eventChart/EventChart.vue";
+import EventDetailPanel from "../../components/events/EventDetailPanel.vue";
+import type { EventFilterValues } from "../../components/events/EventFiltersForm.ts";
+import EventFiltersForm from "../../components/events/EventFiltersForm.vue";
+import EventHistoryTable from "../../components/events/EventHistoryTable.vue";
+import type { StatsSummaryData } from "../../components/events/statsSummary/StatsSummary.ts";
+import StatsSummary from "../../components/events/statsSummary/StatsSummary.vue";
 import { electricEventsService } from "../../services/electric_events.service.ts";
 
 /** Estado interno de la vista de eventos eléctricos. */
