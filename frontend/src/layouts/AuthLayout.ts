@@ -2,6 +2,7 @@
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
 import AppFooter from "../components/common/footer/AppFooter.vue";
+import { aboutService } from "../services/about.service.ts";
 
 /** Define la lógica y propiedades del componente `AuthLayout`.
  *
@@ -20,6 +21,10 @@ export const AuthLayoutLogic = defineComponent({
     serverVersion: {
       type: String,
       default: "",
+    },
+    frontendVersion: {
+      type: String,
+      default: (): string => aboutService.frontendVersion,
     },
     isLoadingVersion: {
       type: Boolean,

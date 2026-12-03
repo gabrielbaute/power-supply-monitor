@@ -3,8 +3,9 @@
 import { defineComponent, type PropType } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
 import AppFooter from "../components/common/footer/AppFooter.vue";
 import AppNavbar from "../components/common/navbar/AppNavbar.vue";
-import AppSidebar, { type SidebarNavItem } from "../components/common/sidebar/AppSidebar.ts";
+import { type SidebarNavItem } from "../components/common/sidebar/AppSidebar.ts";
 import AppSidebarView from "../components/common/sidebar/AppSidebar.vue";
+import { aboutService } from "../services/about.service.ts";
 
 /** Estado interno del layout principal de la aplicación. */
 interface MainLayoutState {
@@ -49,6 +50,10 @@ export const MainLayoutLogic = defineComponent({
     serverVersion: {
       type: String,
       default: "",
+    },
+    frontendVersion: {
+      type: String,
+      default: (): string => aboutService.frontendVersion,
     },
     isLoadingVersion: {
       type: Boolean,

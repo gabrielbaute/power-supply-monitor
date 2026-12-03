@@ -28,9 +28,10 @@
       </main>
     </div>
 
-    <!-- Pie de página común con la versión del servidor obtenida desde la API -->
+    <!-- Pie de página común con las versiones del servidor y del frontend -->
     <AppFooter
       :server-version="serverVersion"
+      :frontend-version="frontendVersion"
       :is-loading-version="isLoadingVersion"
     />
   </div>

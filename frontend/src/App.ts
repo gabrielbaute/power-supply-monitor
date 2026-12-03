@@ -1,11 +1,11 @@
-/** Lógica del componente raíz `App` que integra router, layouts, versión del servidor y vistas. */
+/** Lógica del componente raíz `App` que integra router, layouts, versiones y vistas. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
-import { apiClient } from "./api/client.ts";
 import type { UserResponse } from "./api/schemas.ts";
 import AuthLayout from "./layouts/AuthLayout.vue";
 import MainLayout from "./layouts/MainLayout.vue";
 import { appRouter, type AppRouteDefinition } from "./router/index.ts";
+import { aboutService } from "./services/about.service.ts";
 import { userService } from "./services/user.service.ts";
 import LoginView from "./views/auth/LoginView.vue";
 import PasswordRecoveryView from "./views/auth/PasswordRecoveryView.vue";
@@ -13,20 +13,15 @@ import RegisterView from "./views/auth/RegisterView.vue";
 import EventsView from "./views/events/EventsView.vue";
 import ProfileView from "./views/profile/ProfileView.vue";
 
-/** Respuesta esperada al consultar la versión del servidor desde la API. */
-interface ServerVersionResponse {
-  version?: string;
-  app_version?: string;
-}
-
 /** Estado interno del componente raíz `App`. */
 interface AppComponentState {
   serverVersion: string;
+  frontendVersion: string;
   isLoadingVersion: boolean;
   currentUsername: string;
 }
 
-/** Define la orquestación global de layouts, rutas y metadatos del servidor en `App`.
+/** Define la orquestación global de layouts, rutas y metadatos del sistema en `App`.
  *
  * Args:
  *     Ninguno.
@@ -48,6 +43,7 @@ export const AppLogic = defineComponent({
   data(): AppComponentState {
     return {
       serverVersion: "",
+      frontendVersion: aboutService.frontendVersion,
       isLoadingVersion: false,
       currentUsername: "",
     };
@@ -84,7 +80,7 @@ export const AppLogic = defineComponent({
     }
   },
   methods: {
-    /** Consulta la versión publicada por el backend para mostrarla en el pie de página.
+    /** Consulta `/api/v1/health` mediante `aboutService` para obtener la versión del backend.
      *
      * Args:
      *     Ninguno.
@@ -95,10 +91,8 @@ export const AppLogic = defineComponent({
     async fetchServerVersion(): Promise<void> {
       this.isLoadingVersion = true;
       try {
-        const res = await apiClient.get<ServerVersionResponse>("/api/v1/version", {
-          requiresAuth: false,
-        });
-        this.serverVersion = (res.version ?? res.app_version ?? "").trim();
+        const health = await aboutService.getHealth();
+        this.serverVersion = health.app_version.trim();
       } catch {
         this.serverVersion = "";
       } finally {

@@ -6,6 +6,7 @@
     <AuthLayout
       v-if="activeLayout === 'auth'"
       :server-version="serverVersion"
+      :frontend-version="frontendVersion"
       :is-loading-version="isLoadingVersion"
     >
       <!-- Vista de inicio de sesión -->
@@ -37,6 +38,7 @@
       :username="currentUsername"
       :active-nav-id="activeRoute.navId ?? ''"
       :server-version="serverVersion"
+      :frontend-version="frontendVersion"
       :is-loading-version="isLoadingVersion"
       @logout="handleLogout"
     >
