@@ -1,0 +1,18 @@
+{
+  "version": "5",
+  "remote": {
+    "https://deno.land/x/denoflate@1.2.1/mod.ts": "f5628e44b80b3d80ed525afa2ba0f12408e3849db817d47a883b801f9ce69dd6",
+    "https://deno.land/x/denoflate@1.2.1/pkg/denoflate.js": "b9f9ad9457d3f12f28b1fb35c555f57443427f74decb403113d67364e4f2caf4",
+    "https://deno.land/x/denoflate@1.2.1/pkg/denoflate_bg.wasm.js": "d581956245407a2115a3d7e8d85a9641c032940a8e810acbd59ca86afd34d44d",
+    "https://deno.land/x/esbuild@v0.24.2/mod.js": "8d1e46a6494585235b0514d37743ee48a4f6f0b8e00fca9d0a2e371914b1df0e",
+    "https://esm.sh/@vue/compiler-sfc@3.5.13": "b839ab53e7edfe5e2d83060370f8909c6ff5b3833a22e69ee400564dc5facf12",
+    "https://esm.sh/@vue/compiler-sfc@3.5.13/es2022/compiler-sfc.mjs": "fe6a37a4c711921f304aebc1f44b4bc782e3bcdfc7994d9c5cacc2347cfb6837",
+    "https://esm.sh/node/async_hooks.mjs": "b7862dbfba8bbbca956f19e4e08280b529e4b27468779775a9093aef8c92dc1d",
+    "https://esm.sh/node/buffer.mjs": "64fb61aa5f48644d685f9ceabedba60ea6b5d6ce03dac1943e863d00d9e574f3",
+    "https://esm.sh/node/events.mjs": "4c6150b88c1444aa1fe9331013e3f37eda9836206f629f7f3ae8f3743dd90fa8",
+    "https://esm.sh/node/process.mjs": "79bdd29eef537eee63ba8ef06a00a9579a6a99efc4ba391807e017049ecfe452",
+    "https://esm.sh/node/tty.mjs": "c66ff4b406bad449bfb2ced355f15badf16f4d9e035d2d300e33b5aeee64e3be",
+    "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js": "89323854dcef03aef4e3ddc630fa36512eb5dbef22dcd26d03ca4ad9336719bb",
+    "https://esm.sh/vue@3.5.13/es2022/dist/vue.esm-browser.mjs": "ee426c4d10ff558f01097f9fca47dc5f6a951d2cbd04673e5094df6aeb79e705"
+  }
+}
