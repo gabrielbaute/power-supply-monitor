@@ -1,16 +1,54 @@
-<!-- Componente raíz de la aplicación Power Supply Monitor -->
+<!-- Componente raíz de Power Supply Monitor que alterna entre AuthLayout y MainLayout según la ruta -->
 <template>
-  <!-- Contenedor principal de pantalla completa con tema oscuro base -->
-  <div id="psm-app" class="min-h-screen bg-slate-950 text-slate-100">
-    <!-- Área temporal de montaje inicial mientras se construyen los layouts y vistas -->
-    <main class="mx-auto max-w-6xl px-6 py-8">
-      <!-- Encabezado de verificación del núcleo Vue -->
-      <header class="border-b border-slate-800 pb-4">
-        <h1 class="text-2xl font-semibold tracking-tight text-slate-100">
-          Power Supply Monitor
-        </h1>
-      </header>
-    </main>
+  <!-- Contenedor principal de la aplicación -->
+  <div id="psm-app">
+    <!-- Layout público de autenticación para login, registro y recuperación de contraseña -->
+    <AuthLayout
+      v-if="activeLayout === 'auth'"
+      :server-version="serverVersion"
+      :is-loading-version="isLoadingVersion"
+    >
+      <!-- Vista de inicio de sesión -->
+      <LoginView
+        v-if="activeRoute.name === 'login'"
+        @login-success="handleLoginSuccess"
+        @go-register="navigateTo('/register')"
+        @go-recovery="navigateTo('/password-recovery')"
+      />
+
+      <!-- Vista de registro de nueva cuenta -->
+      <RegisterView
+        v-else-if="activeRoute.name === 'register'"
+        @register-success="navigateTo('/login')"
+        @go-login="navigateTo('/login')"
+      />
+
+      <!-- Vista de recuperación y restablecimiento de contraseña -->
+      <PasswordRecoveryView
+        v-else
+        @go-login="navigateTo('/login')"
+      />
+    </AuthLayout>
+
+    <!-- Layout principal autenticado con barra superior, menú lateral y pie de página -->
+    <MainLayout
+      v-else
+      :page-title="activeRoute.title"
+      :username="currentUsername"
+      :active-nav-id="activeRoute.navId ?? ''"
+      :server-version="serverVersion"
+      :is-loading-version="isLoadingVersion"
+      @logout="handleLogout"
+    >
+      <!-- Vista de perfil de usuario -->
+      <ProfileView
+        v-if="activeRoute.name === 'profile'"
+        @profile-updated="handleProfileUpdated"
+      />
+
+      <!-- Vista principal de histórico y métricas de eventos eléctricos -->
+      <EventsView v-else />
+    </MainLayout>
   </div>
 </template>
 
