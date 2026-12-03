@@ -1,0 +1,43 @@
+{
+  "output": {
+    "filePath": "repomix-frontend-output.xml",
+    "style": "xml",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "files": true,
+    "removeComments": false,
+    "removeEmptyLines": false,
+    "showLineNumbers": false,
+    "copyToClipboard": false,
+    "includeEmptyDirectories": false,
+    "parsableStyle": true,
+    "git": {
+      "includeDiffs": true,
+      "includeLogs": true,
+      "includeLogsCount": 50
+    }
+  },
+  "include": [],
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "dist/**",
+      ".cscode/**",
+      "ende.lock",
+      "repomix-output.xml",
+      "*.lock",
+      ".env",
+      ".env.*",
+      ".png",
+      ".svg",
+      "!.env.example"
+    ]
+  },
+  "security": {
+    "enableSecurityCheck": true
+  },
+  "tokenCount": {
+    "encoding": "o200k_base"
+  }
+}
