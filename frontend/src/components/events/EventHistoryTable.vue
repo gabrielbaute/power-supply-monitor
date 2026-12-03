@@ -1,4 +1,4 @@
-<!-- Tabla del histórico de eventos eléctricos con badges visuales, barra de duración y paginación -->
+<!-- Tabla del histórico de eventos eléctricos con duración relativa y porcentaje del día de 24h -->
 <template>
   <!-- Contenedor principal de la tabla de histórico -->
   <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
@@ -34,7 +34,7 @@
             <th class="py-2.5 pr-4 font-medium">Tipo</th>
             <th class="py-2.5 pr-4 font-medium">Inicio</th>
             <th class="py-2.5 pr-4 font-medium">Fin</th>
-            <th class="py-2.5 pr-4 font-medium">Duración relativa</th>
+            <th class="py-2.5 pr-4 font-medium">Duración y % del día</th>
             <th class="py-2.5 pr-4 font-medium">Coordenadas</th>
             <th class="py-2.5 text-right font-medium">Detalle</th>
           </tr>
@@ -84,20 +84,38 @@
               <span v-else>{{ formatHumanDate(item.end_timestamp) }}</span>
             </td>
 
-            <!-- Duración formateada acompañada de barra proporcional visual -->
+            <!-- Doble barra: duración relativa al máximo y participación sobre 24h del día -->
             <td class="py-3 pr-4">
-              <div class="w-36 space-y-1">
-                <div class="flex items-center justify-between font-mono text-[11px] text-slate-300">
-                  <span>{{ formatDuration(item) }}</span>
+              <div class="w-44 space-y-1.5">
+                <!-- Barra 1: duración del evento escalada frente al mayor de la página -->
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between font-mono text-[11px] text-slate-300">
+                    <span>{{ formatDuration(item) }}</span>
+                    <span class="text-[10px] text-slate-500">relativa</span>
+                  </div>
+                  <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      :class="[
+                        'h-full rounded-full transition-all duration-300',
+                        getEventStyle(item.event_type).barClass,
+                      ]"
+                      :style="{ width: durationBarWidth(item) }"
+                    />
+                  </div>
                 </div>
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                  <div
-                    :class="[
-                      'h-full rounded-full transition-all duration-300',
-                      getEventStyle(item.event_type).barClass,
-                    ]"
-                    :style="{ width: durationBarWidth(item) }"
-                  />
+
+                <!-- Barra 2: porcentaje de horas del día (24h) que abarcó el evento -->
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+                    <span>{{ formatDayShareLabel(item) }}</span>
+                    <span>24h</span>
+                  </div>
+                  <div class="h-1 w-full overflow-hidden rounded-full bg-slate-800/80">
+                    <div
+                      class="h-full rounded-full bg-slate-400 transition-all duration-300"
+                      :style="{ width: dayShareBarWidth(item) }"
+                    />
+                  </div>
                 </div>
               </div>
             </td>
@@ -107,7 +125,7 @@
               {{ item.latitude.toFixed(4) }}, {{ item.longitude.toFixed(4) }}
             </td>
 
-            <!-- Acción para consultar y mostrar el detalle del evento -->
+            <!-- Acción para abrir el modal de detalle del evento -->
             <td class="py-3 text-right">
               <button
                 type="button"

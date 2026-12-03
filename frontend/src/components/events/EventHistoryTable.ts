@@ -1,7 +1,10 @@
-/** Lógica del componente de tabla paginada con indicadores visuales de duración y severidad. */
+/** Lógica del componente de tabla paginada con barras de duración relativa y % del día. */
 
 import { defineComponent, type PropType } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
 import { EventTypeValues, type ElectricEventResponse, type EventType } from "../../api/schemas.ts";
+
+/** Duración total de una jornada de 24 horas en milisegundos. */
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Estilos visuales asociados a cada tipo de evento eléctrico. */
 interface EventBadgeStyle {
@@ -11,7 +14,7 @@ interface EventBadgeStyle {
   barClass: string;
 }
 
-/** Define la lógica, formateo humano y paginación de `EventHistoryTable`.
+/** Define la lógica, formateo humano, métricas de duración y paginación de `EventHistoryTable`.
  *
  * Args:
  *     Ninguno.
@@ -92,7 +95,7 @@ export const EventHistoryTableLogic = defineComponent({
      *     Ninguno.
      *
      * Returns:
-     *     number: Duración máxima en ms o `1` si no hay eventos finalizados.
+     *     number: Duración máxima en ms o `1` si no hay eventos con duración.
      */
     maxDurationMs(): number {
       let maxMs = 0;
@@ -151,21 +154,70 @@ export const EventHistoryTableLogic = defineComponent({
       return `${seconds}s`;
     },
 
-    /** Calcula el ancho porcentual de la barra de duración relativa de un evento.
+    /** Calcula el ancho porcentual de la barra de duración relativa al evento más largo.
      *
      * Args:
      *     event (ElectricEventResponse): Registro de evento eléctrico.
      *
      * Returns:
-     *     string: Porcentaje CSS entre `6%` y `100%`.
+     *     string: Porcentaje CSS entre `4%` y `100%`.
      */
     durationBarWidth(event: ElectricEventResponse): string {
       const ms: number = this.computeDurationMs(event);
       if (ms <= 0) {
-        return "6%";
+        return "4%";
       }
-      const pct: number = Math.max(6, Math.min(100, Math.round((ms / this.maxDurationMs) * 100)));
+      const pct: number = Math.max(4, Math.min(100, Math.round((ms / this.maxDurationMs) * 100)));
       return `${pct}%`;
+    },
+
+    /** Calcula el porcentaje del día (24 horas) representado por la duración del evento.
+     *
+     * Args:
+     *     event (ElectricEventResponse): Registro de evento eléctrico.
+     *
+     * Returns:
+     *     number: Porcentaje del día de 24h (`0` a `100`).
+     */
+    daySharePercent(event: ElectricEventResponse): number {
+      const ms: number = this.computeDurationMs(event);
+      if (ms <= 0) {
+        return 0;
+      }
+      const rawPct: number = (ms / DAY_MS) * 100;
+      return Math.min(100, Number(rawPct.toFixed(1)));
+    },
+
+    /** Formatea el porcentaje del día para mostrarlo junto a la segunda barra.
+     *
+     * Args:
+     *     event (ElectricEventResponse): Registro de evento eléctrico.
+     *
+     * Returns:
+     *     string: Etiqueta legible del porcentaje del día (24h).
+     */
+    formatDayShareLabel(event: ElectricEventResponse): string {
+      const pct: number = this.daySharePercent(event);
+      if (pct > 0 && pct < 0.1) {
+        return "< 0.1% del día";
+      }
+      return `${pct}% del día`;
+    },
+
+    /** Calcula el ancho visual de la segunda barra correspondiente al porcentaje del día.
+     *
+     * Args:
+     *     event (ElectricEventResponse): Registro de evento eléctrico.
+     *
+     * Returns:
+     *     string: Porcentaje CSS entre `2%` y `100%`.
+     */
+    dayShareBarWidth(event: ElectricEventResponse): string {
+      const pct: number = this.daySharePercent(event);
+      if (pct <= 0) {
+        return "2%";
+      }
+      return `${Math.max(2, Math.min(100, Math.round(pct)))}%`;
     },
 
     /** Formatea una marca ISO a fecha y hora local legible.
