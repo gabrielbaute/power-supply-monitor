@@ -19,6 +19,7 @@ instance/
 
 # Repomix
 repomix-output.xml
+repomix-frontend-output.xml
 
 # Variables de entorno
 *.env
