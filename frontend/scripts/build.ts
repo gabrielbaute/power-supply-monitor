@@ -1,0 +1,129 @@
+/** Orquestador de compilación del frontend (Tailwind CSS + esbuild + Vue SFC) hacia `dist/`. */
+
+import * as esbuild from "https://deno.land/x/esbuild@v0.24.2/mod.js";
+import { DistCleaner } from "./clean.ts";
+import { VueSfcTransformer } from "./vue_compiler.ts";
+
+/** Ejecuta el pipeline completo de compilación estática del frontend. */
+export class FrontendBuilder {
+  private readonly cleaner: DistCleaner;
+  private readonly vueTransformer: VueSfcTransformer;
+
+  /** Inicializa el constructor de frontend con sus utilidades de limpieza y compilación Vue.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     void: Instancia las dependencias internas del build.
+   */
+  constructor() {
+    this.cleaner = new DistCleaner("./dist");
+    this.vueTransformer = new VueSfcTransformer();
+  }
+
+  /** Crea el plugin de `esbuild` encargado de resolver y compilar archivos `.vue`.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     esbuild.Plugin: Plugin listo para registrar en `esbuild.build`.
+   */
+  private createVuePlugin(): esbuild.Plugin {
+    const transformer = this.vueTransformer;
+    return {
+      name: "vue-sfc-loader",
+      setup(build: esbuild.PluginBuild): void {
+        build.onLoad({ filter: /\.vue$/ }, async (args) => {
+          const source: string = await Deno.readTextFile(args.path);
+          const contents: string = transformer.transform(source, args.path);
+          return { contents, loader: "ts" };
+        });
+      },
+    };
+  }
+
+  /** Ejecuta Tailwind CSS CLI para compilar `styles/input.css` hacia `dist/app.css`.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     Promise<void>: Completa cuando `dist/app.css` ha sido generado.
+   *
+   * Raises:
+   *     Error: Si el ejecutable de Tailwind CSS retorna un código de salida distinto de cero.
+   */
+  private async buildStyles(): Promise<void> {
+    const command = new Deno.Command("tailwindcss", {
+      args: ["-i", "./styles/input.css", "-o", "./dist/app.css", "--minify"],
+      stdout: "inherit",
+      stderr: "inherit",
+    });
+    const status = await command.output();
+    if (!status.success) {
+      throw new Error("Falló la compilación de estilos con Tailwind CSS CLI.");
+    }
+  }
+
+  /** Ejecuta `esbuild` para generar `dist/main.js` e inyectar `URL_BASE` si está definida en `.env`.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     Promise<void>: Completa cuando `dist/main.js` queda empaquetado.
+   */
+  private async buildScripts(): Promise<void> {
+    const envBaseUrl: string = Deno.env.get("URL_BASE") ?? "";
+
+    await esbuild.build({
+      entryPoints: ["./src/main.ts"],
+      bundle: true,
+      minify: true,
+      sourcemap: false,
+      format: "esm",
+      outfile: "./dist/main.js",
+      plugins: [this.createVuePlugin()],
+      define: {
+        "globalThis.__API_BASE_URL__": JSON.stringify(envBaseUrl),
+      },
+    });
+    await esbuild.stop();
+  }
+
+  /** Copia `index.html` al directorio `dist/` ajustando las rutas de salida para producción.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     Promise<void>: Escribe `dist/index.html`.
+   */
+  private async copyHtml(): Promise<void> {
+    const rawHtml: string = await Deno.readTextFile("./index.html");
+    const productionHtml: string = rawHtml.replaceAll("./dist/", "./");
+    await Deno.writeTextFile("./dist/index.html", productionHtml);
+  }
+
+  /** Ejecuta todas las etapas de compilación en orden secuencial.
+   *
+   * Args:
+   *     Ninguno.
+   *
+   * Returns:
+   *     Promise<void>: Completa cuando todos los artefactos están listos en `dist/`.
+   */
+  public async run(): Promise<void> {
+    await this.cleaner.run();
+    await this.buildStyles();
+    await this.buildScripts();
+    await this.copyHtml();
+  }
+}
+
+if (import.meta.main) {
+  const builder = new FrontendBuilder();
+  await builder.run();
+}
