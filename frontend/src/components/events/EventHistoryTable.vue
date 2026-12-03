@@ -1,4 +1,4 @@
-<!-- Tabla del histórico de eventos eléctricos con paginación y selección de detalle -->
+<!-- Tabla del histórico de eventos eléctricos con badges visuales, barra de duración y paginación -->
 <template>
   <!-- Contenedor principal de la tabla de histórico -->
   <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
@@ -34,6 +34,7 @@
             <th class="py-2.5 pr-4 font-medium">Tipo</th>
             <th class="py-2.5 pr-4 font-medium">Inicio</th>
             <th class="py-2.5 pr-4 font-medium">Fin</th>
+            <th class="py-2.5 pr-4 font-medium">Duración relativa</th>
             <th class="py-2.5 pr-4 font-medium">Coordenadas</th>
             <th class="py-2.5 text-right font-medium">Detalle</th>
           </tr>
@@ -48,22 +49,64 @@
               item.id === selectedEventId ? 'bg-amber-500/10' : 'hover:bg-slate-800/40',
             ]"
           >
-            <!-- Tipo de falla eléctrica -->
-            <td class="py-3 pr-4 font-mono font-medium text-amber-300">
-              {{ item.event_type }}
+            <!-- Badge semántico con indicador de color según tipo de evento -->
+            <td class="py-3 pr-4">
+              <span
+                :class="[
+                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                  getEventStyle(item.event_type).badgeClass,
+                ]"
+              >
+                <span
+                  :class="[
+                    'h-1.5 w-1.5 rounded-full',
+                    getEventStyle(item.event_type).dotClass,
+                  ]"
+                />
+                {{ getEventStyle(item.event_type).label }}
+              </span>
             </td>
-            <!-- Marca temporal de inicio -->
+
+            <!-- Fecha y hora de inicio formateada -->
             <td class="py-3 pr-4 font-mono text-slate-200">
-              {{ item.start_timestamp }}
+              {{ formatHumanDate(item.start_timestamp) }}
             </td>
-            <!-- Marca temporal de finalización o indicador de evento en curso -->
+
+            <!-- Fecha y hora de fin o estado activo -->
             <td class="py-3 pr-4 font-mono text-slate-400">
-              {{ item.end_timestamp ?? "En curso" }}
+              <span
+                v-if="!item.end_timestamp"
+                class="inline-flex items-center gap-1.5 text-amber-300"
+              >
+                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                En curso
+              </span>
+              <span v-else>{{ formatHumanDate(item.end_timestamp) }}</span>
             </td>
-            <!-- Latitud y longitud del reporte -->
-            <td class="py-3 pr-4 font-mono text-slate-300">
-              {{ item.latitude }}, {{ item.longitude }}
+
+            <!-- Duración formateada acompañada de barra proporcional visual -->
+            <td class="py-3 pr-4">
+              <div class="w-36 space-y-1">
+                <div class="flex items-center justify-between font-mono text-[11px] text-slate-300">
+                  <span>{{ formatDuration(item) }}</span>
+                </div>
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div
+                    :class="[
+                      'h-full rounded-full transition-all duration-300',
+                      getEventStyle(item.event_type).barClass,
+                    ]"
+                    :style="{ width: durationBarWidth(item) }"
+                  />
+                </div>
+              </div>
             </td>
+
+            <!-- Latitud y longitud resumida del reporte -->
+            <td class="py-3 pr-4 font-mono text-slate-400">
+              {{ item.latitude.toFixed(4) }}, {{ item.longitude.toFixed(4) }}
+            </td>
+
             <!-- Acción para consultar y mostrar el detalle del evento -->
             <td class="py-3 text-right">
               <button
