@@ -1,8 +1,10 @@
-/** Lógica del componente de barra de navegación superior para Power Supply Monitor. */
+/** Lógica del componente de barra de navegación superior integrada con el router y authService. */
 
 import { defineComponent } from "https://esm.sh/vue@3.5.13/dist/vue.esm-browser.js";
+import { appRouter } from "../../../router/index.ts";
+import { authService } from "../../../services/auth.service.ts";
 
-/** Define la lógica y propiedades del componente `AppNavbar`.
+/** Define la lógica del componente `AppNavbar` conectada a `appRouter` y `authService`.
  *
  * Args:
  *     Ninguno.
@@ -15,7 +17,7 @@ export const AppNavbarLogic = defineComponent({
   props: {
     title: {
       type: String,
-      default: "Power Supply Monitor",
+      default: "",
     },
     username: {
       type: String,
@@ -23,6 +25,19 @@ export const AppNavbarLogic = defineComponent({
     },
   },
   emits: ["toggle-sidebar", "logout"],
+  computed: {
+    /** Resuelve el título mostrado tomando la prop o el título de la ruta activa.
+     *
+     * Args:
+     *     Ninguno.
+     *
+     * Returns:
+     *     string: Título actual de la sección.
+     */
+    resolvedTitle(): string {
+      return this.title || appRouter.activeRoute.title || "Power Supply Monitor";
+    },
+  },
   methods: {
     /** Emite el evento para alternar la visibilidad de la barra lateral.
      *
@@ -36,15 +51,17 @@ export const AppNavbarLogic = defineComponent({
       this.$emit("toggle-sidebar");
     },
 
-    /** Emite el evento para cerrar la sesión activa del usuario.
+    /** Cierra la sesión actual, redirige a `/login` mediante el router y notifica al padre.
      *
      * Args:
      *     Ninguno.
      *
      * Returns:
-     *     void: Emite `logout`.
+     *     void: Limpia el token y navega a `/login`.
      */
     onLogout(): void {
+      authService.logout();
+      appRouter.navigate("/login");
       this.$emit("logout");
     },
   },

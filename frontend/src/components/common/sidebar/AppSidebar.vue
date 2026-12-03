@@ -1,4 +1,4 @@
-<!-- Barra lateral de navegación para desplazarse entre módulos del monitor -->
+<!-- Barra lateral de navegación conectada al enrutador de Power Supply Monitor -->
 <template>
   <!-- Panel lateral replegable con enlaces a las secciones principales -->
   <aside
@@ -18,7 +18,7 @@
         type="button"
         :class="[
           'flex w-full items-center rounded-md px-3 py-2 text-left text-sm font-medium transition-colors',
-          item.id === activeId
+          item.id === resolvedActiveId
             ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
             : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100',
         ]"

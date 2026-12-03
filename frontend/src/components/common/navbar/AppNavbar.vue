@@ -1,8 +1,8 @@
-<!-- Barra superior de navegación de la aplicación Power Supply Monitor -->
+<!-- Barra superior de navegación conectada al enrutador de Power Supply Monitor -->
 <template>
   <!-- Cabecera fija superior con control de menú lateral y acciones de sesión -->
   <header class="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-900 px-4">
-    <!-- Sección izquierda con botón de menú y título de la sección activa -->
+    <!-- Sección izquierda con botón de menú y título de la ruta activa -->
     <div class="flex items-center gap-3">
       <!-- Botón para abrir o colapsar el menú lateral -->
       <button
@@ -12,9 +12,9 @@
       >
         Menú
       </button>
-      <!-- Título principal mostrado en la barra superior -->
+      <!-- Título de la sección activa obtenida desde el router o prop -->
       <span class="text-sm font-semibold tracking-wide text-slate-100">
-        {{ title }}
+        {{ resolvedTitle }}
       </span>
     </div>
 
@@ -24,7 +24,7 @@
       <span v-if="username" class="text-xs text-slate-400">
         {{ username }}
       </span>
-      <!-- Botón para desconectar la sesión actual -->
+      <!-- Botón para desconectar la sesión y navegar a /login -->
       <button
         type="button"
         class="rounded-md border border-rose-800/60 bg-rose-950/40 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-900/50"
